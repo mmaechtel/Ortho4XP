@@ -12,9 +12,11 @@ import O4_File_Names as FNAMES
 overpass_servers = {
     "DE": "https://overpass-api.de/api/interpreter",
     "KU": "https://overpass.private.coffee/api/interpreter",
+    # 2026-04-13 canary: RU1 (maps.mail.ru) 301-moved, RU2 + JP offline.
+    # Leaving disabled until a working mirror is verified.
 #    "RU1": "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
 #    "RU2": "https://overpass.openstreetmap.ru/api/interpreter",
-#    "JP": "https://overpass.osm.jp/api/interpreter"
+#    "JP": "https://overpass.osm.jp/api/interpreter",
 }
 # KU server does not rate limit as of 2024-07-08
 # 2026-04-13: under parallel phase1 with -p 3 we saw KU reject queries;
