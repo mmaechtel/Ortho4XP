@@ -17,7 +17,9 @@ overpass_servers = {
 #    "JP": "https://overpass.osm.jp/api/interpreter"
 }
 # KU server does not rate limit as of 2024-07-08
-overpass_server_choice = "KU"
+# 2026-04-13: under parallel phase1 with -p 3 we saw KU reject queries;
+# switched to "random" so each request picks DE or KU, halving server load.
+overpass_server_choice = "random"
 max_osm_tentatives = 8
 
 ################################################################################
