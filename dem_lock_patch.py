@@ -11,6 +11,18 @@ multiple (lat,lon) DEM files. Two parallel processes can:
 Fix: serialize ensure_elevation() across processes via fcntl.flock on a
 single lockfile. Download is rare after warmup, so coarse locking is fine.
 
+Reader-Gate-Annahme:
+  Dieser Patch schützt nur den Writer-Pfad (Download + Extraktion). Er
+  setzt voraus, dass *alle* DEM-Zugriffe (lesend wie schreibend) durch
+  ensure_elevation() gehen — d.h. kein anderer Code-Pfad liest .hgt-
+  Dateien ohne vorher ensure_elevation() aufzurufen. Ortho4XP erfüllt das
+  aktuell: Reader (O4_DEM_Utils.DEM.load_data / build_dem) rufen
+  ensure_elevation() direkt vor dem Öffnen auf und werden damit ebenfalls
+  durch das LOCK_EX serialisiert. Sollte zukünftig ein Pfad .hgt lesen,
+  ohne ensure_elevation() zu durchlaufen, kann er partielle Daten sehen
+  während ein paralleler Prozess gerade extrahiert — in dem Fall muss
+  LOCK_SH für den Reader-Pfad nachgezogen werden.
+
 Usage: import this module once before calling any Ortho4XP step.
   import dem_lock_patch  # side-effect: wraps ensure_elevation
 """
