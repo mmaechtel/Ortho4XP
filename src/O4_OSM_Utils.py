@@ -12,6 +12,9 @@ import O4_File_Names as FNAMES
 overpass_servers = {
     "DE": "https://overpass-api.de/api/interpreter",
     "KU": "https://overpass.private.coffee/api/interpreter",
+    "FR": "https://overpass.openstreetmap.fr/api/interpreter",
+    # 2026-04-30 canary: FR (overpass.openstreetmap.fr) responds (no /api/status,
+    # but /api/interpreter works); added to the random pool to spread load.
     # 2026-04-13 canary: RU1 (maps.mail.ru) 301-moved, RU2 + JP offline.
     # Leaving disabled until a working mirror is verified.
 #    "RU1": "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
