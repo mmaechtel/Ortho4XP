@@ -15,9 +15,14 @@ overpass_server_choice = "random"
 max_osm_tentatives = 8
 
 
-def _load_overpass_servers() -> dict:
-    """Create dictionary from overpass_servers.txt."""
+def _load_overpass_servers() -> tuple[dict, dict]:
+    """Create (servers, weights) dicts from overpass_servers.txt.
+    Format:
+        IDENTIFIER = URL              (weight 1 — default)
+        IDENTIFIER:WEIGHT = URL       (integer weight, biases random.choices)
+    """
     servers = {}
+    weights = {}
     try:
         with open(FNAMES.resource_path("overpass_servers.txt"), "r") as f:
             for line in f:
@@ -27,14 +32,23 @@ def _load_overpass_servers() -> dict:
                 if "=" in line:
                     key, _, url = line.partition("=")
                     key, url = key.strip(), url.strip()
+                    weight = 1
+                    if ":" in key:
+                        key, _, w = key.partition(":")
+                        key = key.strip()
+                        try:
+                            weight = max(1, int(w.strip()))
+                        except ValueError:
+                            weight = 1
                     if key and url:
                         servers[key] = url
+                        weights[key] = weight
     except Exception as e:
         UI.lvprint(1, e)
-    return servers
+    return servers, weights
 
 
-overpass_servers = _load_overpass_servers()
+overpass_servers, overpass_weights = _load_overpass_servers()
 
 
 class OSM_layer:
@@ -533,7 +547,9 @@ def get_overpass_data(query: str, bbox: tuple) -> bytes:
             else:
                 last_used = getattr(get_overpass_data, "last_key", None)
                 other_keys = [k for k in server_keys if k != last_used]
-                current_key = random.choice(other_keys if other_keys else server_keys)
+                pool = other_keys if other_keys else server_keys
+                pool_weights = [overpass_weights.get(k, 1) for k in pool]
+                current_key = random.choices(pool, weights=pool_weights)[0]
         elif overpass_server_choice in server_keys:
             current_key = overpass_server_choice
         else:

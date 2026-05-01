@@ -1,9 +1,11 @@
 # Overpass API servers used to download OSM vector data.
-# Format: IDENTIFIER = URL
+# Format:
+#   IDENTIFIER = URL              (default weight 1)
+#   IDENTIFIER:WEIGHT = URL       (integer weight; biases random.choices)
 # One entry per line. At least one entry is required.
 
 DE = https://overpass-api.de/api/interpreter
-KU = https://overpass.private.coffee/api/interpreter
+KU:3 = https://overpass.private.coffee/api/interpreter
 FR = https://overpass.openstreetmap.fr/api/interpreter
 
 # 2026-04-30 canary: FR (overpass.openstreetmap.fr) responds (no /api/status,
